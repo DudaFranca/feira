@@ -1,0 +1,11 @@
+{
+  "name": "mercado-do-mes",
+  "version": "1.0.0",
+  "description": "O Mercado do Mês — lista de compras responsiva com histórico de preços",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
