@@ -1,10 +1,10 @@
 {
-  "name": "mercado-do-mes",
+  "name": "feirou",
   "version": "1.0.0",
-  "description": "O Mercado do Mês — lista de compras responsiva com histórico de preços",
+  "description": "Feirou — lista de compras responsiva com histórico de preços",
   "type": "module",
   "main": "server.js",
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "start": "node server.js"
   }

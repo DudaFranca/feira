@@ -1,4 +1,4 @@
-/* ===================== O Mercado do Mês — estilos (mobile-first) ===================== */
+/* ===================== Feirou — estilos (mobile-first) ===================== */
 :root {
   --bg: #f4f6f3;
   --surface: #ffffff;
@@ -353,10 +353,31 @@ body.drawer-open .drawer-backdrop { opacity: 1; pointer-events: auto; }
 .toast {
   position: fixed; z-index: 200; left: 50%; bottom: calc(96px + var(--safe-bottom));
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: #1b2420; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: .92rem;
-  box-shadow: var(--shadow-lg); transition: all .25s ease; max-width: calc(100vw - 32px); text-align: center;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  overflow: hidden;
+  background: #1b2420; color: #fff; padding: 11px 18px; border-radius: 14px; font-size: .92rem;
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: var(--shadow-lg); transition: opacity .22s ease, transform .22s ease;
+  width: max-content; max-width: calc(100vw - 32px);
 }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.has-action {
+  padding: 8px 10px 11px 16px;
+  min-width: min(320px, calc(100vw - 32px));
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.toast-btn {
+  flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 9px;
+  color: #4ade80; background: rgba(255, 255, 255, .1);
+  font-weight: 700; font-size: .9rem; white-space: nowrap;
+}
+.toast-btn:active { background: rgba(255, 255, 255, .2); }
+.toast-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: #4ade80; transform-origin: left center;
+  animation: toast-countdown linear forwards;
+}
+@keyframes toast-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 /* ---------- Histórico ---------- */
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }

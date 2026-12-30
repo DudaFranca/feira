@@ -1,6 +1,6 @@
 {
-  "name": "O Mercado do Mês",
-  "short_name": "Mercado do Mês",
+  "name": "Feirou",
+  "short_name": "Feirou",
   "description": "Lista de compras com histórico de preços",
   "start_url": "/",
   "display": "standalone",

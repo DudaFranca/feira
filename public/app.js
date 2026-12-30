@@ -1,4 +1,4 @@
-/* O Mercado do Mês — front-end (JavaScript puro, sem dependências) */
+/* Feirou — front-end (JavaScript puro, sem dependências) */
 (function () {
   'use strict';
 
@@ -66,14 +66,62 @@
   var state = { list: null, prices: null };
 
   // ------------------------------------------------------------------ API
-  function api(method, url, body) {
+  var BACKUP_KEY = 'feirou_backup_v1';
+  var storageMode = null;
+
+  function loadLocalBackup() {
+    try {
+      var raw = localStorage.getItem(BACKUP_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && Array.isArray(parsed.lists) ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function saveLocalBackup() {
+    if (storageMode !== 'ephemeral') return;
+    fetch('/api/backup').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (data && Array.isArray(data.lists)) {
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ lists: data.lists, items: data.items || [] })); }
+        catch (e) { /* ignore quota */ }
+      }
+    }).catch(function () { /* ignore */ });
+  }
+  function tryRestoreBackup() {
+    var bk = loadLocalBackup();
+    if (!bk || !bk.lists.length) return Promise.resolve(false);
+    return fetch('/api/backup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bk)
+    }).then(function (r) {
+      var mode = r.headers.get('X-Feirou-Storage');
+      if (mode) storageMode = mode;
+      return r.ok ? r.json() : null;
+    }).then(function (data) {
+      return !!(data && data.restored);
+    }).catch(function () { return false; });
+  }
+
+  function api(method, url, body, isRetry) {
     var opts = { method: method, headers: {} };
     if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
     return fetch(url, opts).then(function (res) {
+      var mode = res.headers.get('X-Feirou-Storage');
+      if (mode) storageMode = mode;
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok) {
+          if (res.status === 404 && storageMode === 'ephemeral' && !isRetry && url !== '/api/backup') {
+            return tryRestoreBackup().then(function (restored) {
+              if (restored) return api(method, url, body, true);
+              var err2 = new Error((data && data.error) || 'Erro de comunicação com o servidor.');
+              err2.status = res.status; err2.data = data; throw err2;
+            });
+          }
           var err = new Error((data && data.error) || 'Erro de comunicação com o servidor.');
           err.status = res.status; err.data = data; throw err;
+        }
+        if (storageMode === 'ephemeral' && method !== 'GET' && url !== '/api/backup') {
+          saveLocalBackup();
         }
         return data;
       });
@@ -86,12 +134,31 @@
 
   // ------------------------------------------------------------------ UI genérica
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, opts) {
+    opts = opts || {};
     var t = $('#toast');
-    t.textContent = msg;
+    var hasAction = !!(opts.actionLabel && opts.onAction);
+    var dur = opts.duration || (hasAction ? 6000 : 2600);
+    t.classList.remove('show', 'has-action');
+    void t.offsetWidth;
+    if (hasAction) {
+      t.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' +
+        '<button type="button" class="toast-btn">' + esc(opts.actionLabel) + '</button>' +
+        '<i class="toast-bar" style="animation-duration:' + dur + 'ms"></i>';
+      t.classList.add('has-action');
+      var btn = $('.toast-btn', t);
+      btn.onclick = function () {
+        btn.disabled = true;
+        clearTimeout(toastTimer);
+        t.classList.remove('show');
+        opts.onAction();
+      };
+    } else {
+      t.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>';
+    }
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, dur);
   }
 
   function openModal(inner, opts) {
@@ -172,7 +239,7 @@
     else if (parts[0] === 'historico') p = renderHistory();
     else { location.hash = '#/'; return; }
     p.catch(function (e) {
-      app.innerHTML = topbar({ title: 'O Mercado do Mês' }) +
+      app.innerHTML = topbar({ title: 'Feirou' }) +
         '<main class="page"><div class="container"><div class="empty"><span class="big">😕</span>' + esc(e.message) +
         '<br><br><a class="btn btn-ghost" href="#/">Voltar ao início</a></div></div></main>';
     });
@@ -190,11 +257,11 @@
           '<div class="meta"><span>' + l.bought_count + ' de ' + l.item_count + ' itens</span><strong>' + money(l.total) + '</strong></div>' +
           '</a>';
       }).join('');
-      app.innerHTML = topbar({ title: 'O Mercado do Mês' }) +
+      app.innerHTML = topbar({ title: 'Feirou' }) +
         '<main class="page"><div class="container">' +
         '<section class="hero">' +
         '<div class="hero-emoji">🛒</div>' +
-        '<h1>Bem-vindo ao O Mercado do Mês!</h1>' +
+        '<h1>Bem-vindo ao Feirou!</h1>' +
         '<p>Organize suas compras, acompanhe os preços e não esqueça de nada.</p>' +
         '<button class="btn btn-primary btn-lg" id="btnNewList">' + ICON.plus.replace('<svg', '<svg width="22" height="22"') + ' Nova Lista</button>' +
         '</section>' +
@@ -593,12 +660,35 @@
 
     if (isEdit) {
       $('[data-delete]', f).onclick = function () {
-        confirmDialog({ title: 'Excluir item?', message: '"' + it.name + '" será removido da lista.', ok: 'Excluir', danger: true }).then(function (yes) {
-          if (!yes) return;
-          api('DELETE', '/api/items/' + it.id).then(function () {
-            m.close(); state.prices = null; toast('Item removido'); return renderList(list.id);
-          }).catch(function (er) { toast(er.message); });
-        });
+        var backup = {
+          name: it.name,
+          price: it.price,
+          category: it.category || 'Diversos',
+          qty_type: it.qty_type,
+          qty: it.qty,
+          details: it.details || '',
+          status: it.status || 'pendente',
+          price_outdated: it.price_outdated ? 1 : 0
+        };
+        var delBtn = $('[data-delete]', f);
+        delBtn.disabled = true;
+        api('DELETE', '/api/items/' + it.id).then(function () {
+          m.close();
+          state.prices = null;
+          toast('"' + backup.name + '" removido', {
+            actionLabel: 'Desfazer',
+            duration: 6000,
+            onAction: function () {
+              api('POST', '/api/lists/' + list.id + '/items', backup).then(function () {
+                state.prices = null;
+                toast('Item restaurado');
+                if (state.list && state.list.id === list.id) return renderList(list.id);
+                router();
+              }).catch(function (er) { toast(er.message); });
+            }
+          });
+          return renderList(list.id);
+        }).catch(function (er) { delBtn.disabled = false; toast(er.message); });
       };
     }
   }
@@ -793,5 +883,5 @@
     if (document.hidden) return;
     checkMonth().then(function (r) { if (r && r.rolled) { lastRoute = null; router(); } });
   });
-  checkMonth().then(router);
+  tryRestoreBackup().then(checkMonth).then(router);
 })();
