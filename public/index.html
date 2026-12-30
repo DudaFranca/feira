@@ -3,38 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#16a34a">
+  <meta name="theme-color" content="#F7F9F4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Feirou">
-  <meta name="description" content="Lista de compras com histórico de preços">
-  <title>Feirou</title>
+  <meta name="apple-mobile-web-app-title" content="feirou!">
+  <meta name="description" content="Organize suas compras e acompanhe seus gastos de forma simples e prática.">
+  <title>feirou! — Sua feira começa por aqui</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=7">
 </head>
 <body>
-  <div id="app" aria-live="polite"></div>
+  <div class="shell">
+    <!-- Barra lateral para telas grandes (desktop / tablet horizontal) -->
+    <aside class="sidebar" aria-label="Menu principal">
+      <a href="#/" class="brand-logo">
+        <svg class="bag-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M12.5 13V10.5a5.5 5.5 0 0 1 11 0V13" stroke="#F5BA2E" stroke-width="2.7" stroke-linecap="round"/>
+          <path d="M7.5 13h21l2 16.5a2.5 2.5 0 0 1-2.48 2.8H7.98A2.5 2.5 0 0 1 5.5 29.5L7.5 13Z" stroke="#F5BA2E" stroke-width="2.7" stroke-linejoin="round"/>
+        </svg>
+        <span>feirou!</span>
+      </a>
+      <nav class="side-nav">
+        <a href="#/" data-nav="home">
+          <span class="nav-ico" data-ico="home"></span>
+          <span>Início</span>
+        </a>
+        <a href="#/listas" data-nav="listas">
+          <span class="nav-ico" data-ico="listas"></span>
+          <span>Listas</span>
+        </a>
+        <a href="#/historico" data-nav="historico">
+          <span class="nav-ico" data-ico="historico"></span>
+          <span>Histórico</span>
+        </a>
+        <a href="#/perfil" data-nav="perfil">
+          <span class="nav-ico" data-ico="perfil"></span>
+          <span>Perfil</span>
+        </a>
+      </nav>
+      <button type="button" class="btn btn-primary side-new-btn" id="sideNewList">+ Nova lista</button>
+    </aside>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <nav class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
-    <div class="drawer-head">
-      <span class="drawer-logo">🛒</span>
-      <div>
-        <strong>Feirou</strong>
-        <small>Sua lista de compras</small>
-      </div>
-    </div>
-    <a href="#/" data-nav="home"><span>📋</span> Minhas listas</a>
-    <a href="#/historico" data-nav="historico"><span>📈</span> Histórico</a>
-    <button type="button" id="drawerNewList"><span>➕</span> Nova lista</button>
+    <!-- Conteúdo principal -->
+    <div id="app" class="app-stage" aria-live="polite"></div>
+  </div>
+
+  <!-- Barra de navegação inferior (celular / tablet vertical) -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navegação inferior">
+    <a href="#/" data-nav="home">
+      <span class="bnav-ico" data-ico="home"></span>
+      <small>Início</small>
+    </a>
+    <a href="#/listas" data-nav="listas">
+      <span class="bnav-ico" data-ico="listas"></span>
+      <small>Listas</small>
+    </a>
+    <a href="#/historico" data-nav="historico">
+      <span class="bnav-ico" data-ico="historico"></span>
+      <small>Histórico</small>
+    </a>
+    <a href="#/perfil" data-nav="perfil">
+      <span class="bnav-ico" data-ico="perfil"></span>
+      <small>Perfil</small>
+    </a>
   </nav>
 
   <div class="toast" id="toast" role="status"></div>
 
-  <noscript>Ative o JavaScript para usar o Feirou.</noscript>
-  <script src="/app.js?v=6"></script>
+  <noscript>Ative o JavaScript para usar o feirou!.</noscript>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>
