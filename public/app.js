@@ -96,6 +96,9 @@
     }).then(function (r) {
       var mode = r.headers.get('X-Feirou-Storage');
       if (mode) storageMode = mode;
+      if (r.ok && mode && mode !== 'ephemeral') {
+        try { localStorage.removeItem(BACKUP_KEY); } catch (e) { /* ignore */ }
+      }
       return r.ok ? r.json() : null;
     }).then(function (data) {
       return !!(data && data.restored);
